@@ -10,14 +10,17 @@ interface ProgrammingJokesApi {
     suspend fun getJokes(): List<Joke>
 
     companion object {
-        private const val BASE_URL = "https://raw.githubusercontent.com/atilsamancioglu/ProgrammingJokesJSON/refs/heads/main/"
+        private const val BASE_URL =
+            "https://raw.githubusercontent.com/atilsamancioglu/ProgrammingJokesJSON/refs/heads/main/"
 
-        fun create(): ProgrammingJokesApi {
-            return Retrofit.Builder()
+        private val instance by lazy {
+            Retrofit.Builder()
                 .baseUrl(BASE_URL)
                 .addConverterFactory(GsonConverterFactory.create())
                 .build()
                 .create(ProgrammingJokesApi::class.java)
         }
+
+        fun create(): ProgrammingJokesApi = instance
     }
 }
