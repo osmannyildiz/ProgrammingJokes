@@ -7,18 +7,12 @@ import cc.osmannyildiz.programmingjokes.model.Joke
 import cc.osmannyildiz.programmingjokes.service.ProgrammingJokesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
 
 class JokeViewModel() : ViewModel() {
-    private val BASE_URL = "https://raw.githubusercontent.com/atilsamancioglu/ProgrammingJokesJSON/refs/heads/main/"
-    private val retrofit = Retrofit.Builder()
-        .baseUrl(BASE_URL)
-        .addConverterFactory(GsonConverterFactory.create())
-        .build()
-        .create(ProgrammingJokesApi::class.java)
+    private val service = ProgrammingJokesApi.create()
 
-    val jokes = mutableStateListOf<Joke>()
+    private val _jokes = mutableStateListOf<Joke>()
+    val jokes: List<Joke> get() = _jokes
 
     init {
         fetchJokes()
@@ -26,8 +20,8 @@ class JokeViewModel() : ViewModel() {
 
     fun fetchJokes() {
         viewModelScope.launch(Dispatchers.IO) {
-            jokes.clear()
-            jokes.addAll(retrofit.getJokes())
+            _jokes.clear()
+            _jokes.addAll(service.getJokes())
         }
     }
 }
