@@ -1,6 +1,7 @@
 package cc.osmannyildiz.programmingjokes.viewmodel
 
 import android.app.Application
+import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import cc.osmannyildiz.programmingjokes.model.Joke
@@ -19,7 +20,7 @@ class JokeViewModel(application: Application) : AndroidViewModel(application) {
         .build()
         .create(ProgrammingJokesApi::class.java)
 
-    val jokes = mutableListOf<Joke>()
+    val jokes = mutableStateListOf<Joke>()
 
     fun fetchJokes() {
         viewModelScope.launch(Dispatchers.IO) {
@@ -30,8 +31,6 @@ class JokeViewModel(application: Application) : AndroidViewModel(application) {
                     response.body()?.let {
                         jokes.clear()
                         jokes.addAll(it)
-
-                        println("hey ${jokes[0]}")
                     }
                 }
             }
