@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,10 +16,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import cc.osmannyildiz.programmingjokes.model.Flags
@@ -26,16 +33,23 @@ import cc.osmannyildiz.programmingjokes.model.Joke
 import cc.osmannyildiz.programmingjokes.ui.theme.ProgrammingJokesTheme
 import cc.osmannyildiz.programmingjokes.viewmodel.JokeViewModel
 import kotlin.getValue
+import androidx.core.graphics.toColorInt
 
 class MainActivity : ComponentActivity() {
     private val viewModel by viewModels<JokeViewModel>()
 
+    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             ProgrammingJokesTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    topBar = {
+                        TopAppBar({ Text("Programming Jokes") })
+                    }
+                ) { innerPadding ->
                     Box(Modifier.fillMaxSize().padding(innerPadding)) {
                         JokeList(viewModel.jokes)
                     }
@@ -49,18 +63,30 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun JokeList(jokes: List<Joke>) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(8.dp)) {
-        itemsIndexed(jokes) { index, item ->
-            JokeCard(item)
-            if (index < jokes.lastIndex)
-                Spacer(Modifier.padding(4.dp))
+    val colors = arrayOf("#ffadad", "#ffd6a5", "#fdffb6", "#caffbf", "#9bf6ff", "#a0c4ff", "#bdb2ff", "#ffc6ff")
+
+    if (jokes.isEmpty()) {
+        Column(
+            Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            CircularProgressIndicator()
+        }
+    } else {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(8.dp)) {
+            itemsIndexed(jokes) { index, item ->
+                JokeCard(item, Color(colors[index % colors.size].toColorInt()))
+                if (index < jokes.lastIndex)
+                    Spacer(Modifier.padding(4.dp))
+            }
         }
     }
 }
 
 @Composable
-fun JokeCard(joke: Joke) {
-    Card(Modifier.fillMaxWidth()) {
+fun JokeCard(joke: Joke, color: Color = Color.Unspecified) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = color)) {
         Column(Modifier.padding(16.dp)) {
             when (joke.type) {
                 "single" -> {
@@ -68,6 +94,7 @@ fun JokeCard(joke: Joke) {
                         text = "🤡 " + joke.joke!!,
                     )
                 }
+
                 "twopart" -> {
                     Text(
                         text = "🤔 " + joke.setup!!,
